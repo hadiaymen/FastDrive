@@ -281,3 +281,42 @@ Full instructions, environment-variable table and testing commands are in
 - [x] End-to-end tests (5 Playwright, incl. §17 journey + error cases + mobile)
 - [x] Docker local setup (compose/Dockerfiles provided and reviewed; not executed — no Docker on the build VM; same stack verified natively)
 - [x] Documentation (README.md, this report, SPEC-V1.md, BUILD-CONTRACT.md)
+
+## Deployment addendum — 19 Dec 2026
+
+FastDrive V1 is deployed live for review:
+
+- **Frontend:** https://fastdrive-firstgear.vercel.app (Vercel project
+  `fastdrive-firstgear`, Next.js, production). `fastdrive.vercel.app` was
+  already taken by an unrelated site, so the user chose this domain.
+  The frontend is not Git-linked (Vercel GitHub integration is not installed
+  for this repo); source files were uploaded and built server-side, and
+  `package-lock.json` could not be uploaded through the connector's argument
+  size limit, so Vercel resolved dependencies from `package.json` ranges.
+  Future frontend changes need a manual redeploy.
+- **Backend:** https://fastdrive-backend.onrender.com (Render free web
+  service `fastdrive-backend`, Singapore, Python 3.12.7 pinned via
+  `PYTHON_VERSION` because the pinned pydantic-core has no Python 3.14
+  wheel). Start command runs Alembic migrations + seed, then uvicorn.
+  Render auto-deploy does not fire for this repo (no GitHub webhook), so
+  backend updates need a manual deploy trigger after pushing.
+- **Database:** separate `fastdrive` schema inside the existing free
+  petro-db Postgres (PETRO `public` and QUBRO `qubro` schemas untouched;
+  verified 19 / 7 tables respectively, FastDrive 11 tables incl. Alembic
+  version table). Schema isolation uses `PGOPTIONS=-csearch_path=fastdrive`.
+  **petro-db is suspended 3 Jan 2027** — FastDrive's backend stops then
+  unless the database is moved or upgraded before.
+- **Fix during deployment:** commit `a3ade740` — `.gitignore`'s bare
+  `storage/` pattern had excluded the `backend/app/storage/` package from
+  GitHub, so the backend crashed on boot in production. Pattern anchored;
+  package pushed.
+- **Verified live:** frontend 200 with correct title; backend `/health`
+  200, OpenAPI 26 paths; owner login, `/auth/me`, dashboard stats and the
+  4 seeded courses (₹3,500 / ₹7,500 / ₹10,500 / ₹700) all returned real
+  data; CORS preflight (PATCH) from the Vercel origin passes; a test
+  enquiry was created (201), read back, then removed from the database.
+  PETRO and QUBRO health checks passed after wiring.
+- **Caveats:** free-tier cold starts (~60–90 s wake); document uploads use
+  local storage on Render (ephemeral — lost on restart/redeploy) until S3
+  credentials are configured; the seeded owner password is the documented
+  dev default and must be changed before real use.
