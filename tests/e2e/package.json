@@ -1,0 +1,1 @@
+{"description":"FastDrive V1 end-to-end tests (Playwright). Requires frontend on :3000 and backend on :8000 (see root README).","devDependencies":{"@playwright/test":"1.66.1"},"name":"fastdrive-e2e","private":true,"scripts":{"install-browser":"playwright install chromium","test":"playwright test","test:journey":"playwright test journey.spec.ts"},"version":"1.0.0"}
