@@ -57,4 +57,5 @@ def require_roles(*roles: str) -> Callable[..., User]:
 # Pre-built role dependencies used across routes.
 require_owner = require_roles("owner")
 require_staff = require_roles(*STAFF_ROLES)
-require_authenticated = require_roles("owner", "office_staff", "instructor", "learner")
+require_authenticated = require_roles(
+    "owner", "office_staff", "instructor", "learner", "guardian")

@@ -57,6 +57,20 @@ const STATUS_COLORS: Record<string, string> = {
   failed: "bg-red-100 text-red-700", mock_not_sent: "bg-slate-200 text-slate-700",
   read: "bg-sky-100 text-sky-800", approved: "bg-emerald-100 text-emerald-800",
   included: "bg-teal-100 text-teal-800", extra: "bg-indigo-100 text-indigo-800",
+  submitted: "bg-emerald-100 text-emerald-800", corrected: "bg-violet-100 text-violet-800",
+  excellent: "bg-emerald-100 text-emerald-800", good: "bg-teal-100 text-teal-800",
+  satisfactory: "bg-sky-100 text-sky-800", needs_improvement: "bg-amber-100 text-amber-800",
+  unsatisfactory: "bg-red-100 text-red-700", reviewed: "bg-sky-100 text-sky-800",
+  low: "bg-slate-100 text-slate-700", medium: "bg-amber-100 text-amber-800", high: "bg-red-100 text-red-700",
+  beginner: "bg-sky-100 text-sky-800", intermediate: "bg-amber-100 text-amber-800", advanced: "bg-violet-100 text-violet-800",
+  in_progress: "bg-amber-100 text-amber-800", expired: "bg-red-100 text-red-700",
+  passed: "bg-emerald-100 text-emerald-800",
+  not_evaluated: "bg-slate-200 text-slate-600", training_in_progress: "bg-sky-100 text-sky-800",
+  needs_more_practice: "bg-amber-100 text-amber-800", almost_ready: "bg-teal-100 text-teal-800",
+  recommended_for_test: "bg-emerald-100 text-emerald-800", revoked: "bg-red-100 text-red-700",
+  continue_planned: "bg-sky-100 text-sky-800", repeat_skill: "bg-amber-100 text-amber-800",
+  practise_specific: "bg-amber-100 text-amber-800", additional_practice: "bg-orange-100 text-orange-800",
+  review_theory: "bg-indigo-100 text-indigo-800", consider_readiness: "bg-emerald-100 text-emerald-800",
 };
 export function StatusPill({ status }: { status: string }) {
   return <span className={cn("inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium", STATUS_COLORS[status] ?? "bg-slate-100 text-slate-700")}>{labelize(status)}</span>;

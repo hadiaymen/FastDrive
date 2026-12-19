@@ -81,8 +81,8 @@ describe("login form", () => {
 describe("sidebar role visibility", () => {
   it("owner and office staff see all sections", () => {
     expect(navItemsForUser(makeUser("owner")).map((i) => i.label)).toEqual(
-      ["Overview", "Enquiries", "Learners", "Trial Lessons", "Scheduling", "Instructors", "Vehicles", "Notifications", "Courses", "Enrollments", "Documents", "Settings"]);
-    expect(navItemsForUser(makeUser("office_staff"))).toHaveLength(12);
+      ["Overview", "Enquiries", "Learners", "Trial Lessons", "Scheduling", "Training", "Practice Tests", "Guardians", "Instructors", "Vehicles", "Notifications", "Courses", "Enrollments", "Documents", "Settings"]);
+    expect(navItemsForUser(makeUser("office_staff"))).toHaveLength(15);
   });
   it("instructor sees scheduling and own record, not admin sections", () => {
     render(<Sidebar user={makeUser("instructor")} open onClose={() => {}} onLogout={() => {}} />);
@@ -96,7 +96,7 @@ describe("sidebar role visibility", () => {
   });
   it("learner sees own profile, schedule and enrollments only", () => {
     const labels = navItemsForUser(makeUser("learner", "learner-1")).map((i) => i.label);
-    expect(labels).toEqual(["My Profile", "My Schedule", "Notifications", "My Enrollments", "Courses", "Settings"]);
+    expect(labels).toEqual(["My Profile", "My Schedule", "Training", "Practice Tests", "Notifications", "My Enrollments", "Courses", "Settings"]);
   });
 });
 

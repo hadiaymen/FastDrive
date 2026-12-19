@@ -1,4 +1,4 @@
-# FastDrive V1 + V2 — End-to-end tests (Playwright)
+# FastDrive V1 + V2 + V3 — End-to-end tests (Playwright)
 
 These specs drive the **real** frontend against the **real** backend and
 database. They do not mock the API.
@@ -8,6 +8,7 @@ database. They do not mock the API.
 | `journey.spec.ts` | Spec §17 steps 1–13: login → enquiry → status → trial → trial completed → convert → learner profile → ID + address proof upload → course selection → enrollment → form generation (snapshot) → canvas signature + consent → UI **and** API/DB confirmation |
 | `errors.spec.ts` | Wrong-password login error; duplicate enquiry 409 handling (link to existing + "create anyway"); invalid document type rejected by UI and API |
 | `scheduling.spec.ts` | V2 §12 journey: office-staff login → scheduling dashboard → enrolled learner → availability → booking → calendar → learner profile → reschedule (old slot released) → cancel another booking + history → lesson balance → double-booking rejected 409 → notifications exist |
+| `training.spec.ts` | V3 §12 journey: instructor feedback → skill assessment → recommendation → learner progress → learner view → theory practice test (backend-scored) → readiness assessment → cross-learner access rejected 403 |
 | `responsive.spec.ts` | Mobile 390×844 smoke: dashboard + learners, no horizontal overflow, sidebar collapses behind the hamburger |
 
 ## Prerequisites

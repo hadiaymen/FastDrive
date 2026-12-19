@@ -51,7 +51,9 @@ export function labelize(value: string | null | undefined): string {
   const special: Record<string, string> = {
     walk_in: "Walk-in", two_wheeler: "Two-Wheeler", no_show: "No Show",
     government_id: "Government ID", office_staff: "Office Staff",
-    mock_not_sent: "Mock — not sent", under_maintenance: "Under maintenance",
+    mock_not_sent: "Mock — not sent", not_evaluated: "Not evaluated",
+    recommended_for_test: "Recommended for test (internal assessment)",
+    practise_specific: "Practise specific skill", guardian: "Guardian", under_maintenance: "Under maintenance",
     out_of_service: "Out of service", in_app: "In-app", whatsapp: "WhatsApp", sms: "SMS",
   };
   if (special[value]) return special[value];

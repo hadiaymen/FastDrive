@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bell, BookOpen, CalendarClock, CalendarDays, Car, FileCheck2, FileSignature,
-  LayoutDashboard, LogOut, MessageSquareText, Settings, UserCheck, Users, X,
+  GraduationCap, LayoutDashboard, LogOut, MessageSquareText, Settings, ShieldCheck,
+  ClipboardList, UserCheck, Users, X,
 } from "lucide-react";
 import type { User } from "@/types";
 import { labelize } from "@/utils/format";
@@ -18,6 +19,8 @@ export function navItemsForUser(user: User | null): NavItem[] {
     if (user.learner_id) items.push({ href: `/learners/${user.learner_id}`, label: "My Profile", icon: Users });
     items.push(
       { href: "/scheduling", label: "My Schedule", icon: CalendarDays },
+      { href: "/training", label: "Training", icon: GraduationCap },
+      { href: "/practice-tests", label: "Practice Tests", icon: ClipboardList },
       { href: "/notifications", label: "Notifications", icon: Bell },
       { href: "/enrollments", label: "My Enrollments", icon: FileSignature },
       { href: "/courses", label: "Courses", icon: BookOpen },
@@ -29,7 +32,19 @@ export function navItemsForUser(user: User | null): NavItem[] {
     return [
       { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
       { href: "/scheduling", label: "Scheduling", icon: CalendarDays },
+      { href: "/training", label: "Training", icon: GraduationCap },
+      { href: "/practice-tests", label: "Practice Tests", icon: ClipboardList },
       { href: "/instructors", label: "My Instructor Record", icon: UserCheck },
+      { href: "/notifications", label: "Notifications", icon: Bell },
+      { href: "/courses", label: "Courses", icon: BookOpen },
+      { href: "/settings", label: "Settings", icon: Settings },
+    ];
+  }
+  if (user.role === "guardian") {
+    return [
+      { href: "/training", label: "Training", icon: GraduationCap },
+      { href: "/practice-tests", label: "Practice Tests", icon: ClipboardList },
+      { href: "/guardians", label: "Guardians", icon: ShieldCheck },
       { href: "/notifications", label: "Notifications", icon: Bell },
       { href: "/courses", label: "Courses", icon: BookOpen },
       { href: "/settings", label: "Settings", icon: Settings },
@@ -41,6 +56,9 @@ export function navItemsForUser(user: User | null): NavItem[] {
     { href: "/learners", label: "Learners", icon: Users },
     { href: "/trials", label: "Trial Lessons", icon: CalendarClock },
     { href: "/scheduling", label: "Scheduling", icon: CalendarDays },
+    { href: "/training", label: "Training", icon: GraduationCap },
+    { href: "/practice-tests", label: "Practice Tests", icon: ClipboardList },
+    { href: "/guardians", label: "Guardians", icon: ShieldCheck },
     { href: "/instructors", label: "Instructors", icon: UserCheck },
     { href: "/vehicles", label: "Vehicles", icon: Car },
     { href: "/notifications", label: "Notifications", icon: Bell },

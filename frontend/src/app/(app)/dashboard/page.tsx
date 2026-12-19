@@ -50,6 +50,24 @@ export default function DashboardPage() {
       </div>
     );
   }
+  if (user?.role === "guardian") {
+    return (
+      <div>
+        <PageHeader title="Overview" subtitle={`Welcome, ${user.full_name}`} />
+        <Card className="p-6">
+          <h2 className="font-semibold text-slate-900">Your linked learners</h2>
+          <p className="mt-2 max-w-2xl text-sm text-slate-600">
+            View training progress, lesson reports and internal practice test results for the
+            learners linked to your guardian account.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/training"><Button>View training progress</Button></Link>
+            <Link href="/guardians"><Button variant="secondary">My linked learners</Button></Link>
+          </div>
+        </Card>
+      </div>
+    );
+  }
   const cards = stats.data ? [
     { label: "Total enquiries", value: stats.data.total_enquiries, icon: MessageSquareText, href: "/enquiries" },
     { label: "New enquiries", value: stats.data.new_enquiries, icon: Sparkles, href: "/enquiries?status=new" },

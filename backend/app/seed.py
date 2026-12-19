@@ -1,4 +1,4 @@
-"""Idempotent seed: courses, owner user, sample instructors/fleet (V2).
+"""Idempotent seed: courses, owner, sample fleet (V2), training data (V3).
 
 Run: python -m app.seed
 Local-dev owner defaults (owner@firstgear.local / ChangeMe123!) come from
@@ -22,6 +22,7 @@ from app.models.scheduling import (
     Instructor, InstructorAvailability, InstructorBreak, Vehicle,
 )
 from app.models.user import User
+from app.seed_training import seed_training
 from app.services import notification_service
 from app.services.scheduling_common import get_scheduling_settings
 
@@ -197,6 +198,7 @@ def seed(db: Session) -> None:
     notification_service.ensure_default_templates(db)
     _seed_sample_instructors(db)
     _seed_sample_vehicles(db)
+    seed_training(db)
     db.commit()
 
 
@@ -204,7 +206,8 @@ def main() -> None:
     """CLI entrypoint: python -m app.seed"""
     with SessionLocal() as db:
         seed(db)
-    print("Seed complete: courses, owner, sample instructors/fleet ensured.")
+    print("Seed complete: courses, owner, sample instructors/fleet, "
+          "skill templates, theory bank and practice tests ensured.")
 
 
 if __name__ == "__main__":

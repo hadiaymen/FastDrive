@@ -1,8 +1,8 @@
-"""User account (owner / office staff / instructor / learner login)."""
+"""User account (owner / office staff / instructor / learner / guardian)."""
 import uuid
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, Enum, ForeignKey, String, Uuid
+from sqlalchemy import Boolean, CheckConstraint, Enum, ForeignKey, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -15,6 +15,13 @@ if TYPE_CHECKING:
 
 class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "users"
+    __table_args__ = (
+        # Enum columns are VARCHAR (native_enum=False, no auto CHECK), so
+        # the role domain is enforced explicitly (V3 adds guardian).
+        CheckConstraint(
+            "role IN ('owner', 'office_staff', 'instructor', 'learner', 'guardian')",
+            name="ck_users_role"),
+    )
 
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)

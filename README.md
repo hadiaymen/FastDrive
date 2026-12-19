@@ -1,4 +1,4 @@
-# FastDrive — Learner & Scheduling Management System (V1 + V2)
+# FastDrive — Learner, Scheduling & Training Management System (V1 + V2 + V3)
 
 FastDrive is the learner management system for **FirstGear Driving School**
 (~120 new learners/month). V1 replaces manual registration, WhatsApp-based
@@ -40,20 +40,53 @@ enquiry tracking and physical document folders with one connected system:
     behind a provider interface with a mock provider (`mock_not_sent`) until
     real credentials are configured — external delivery is **not active**.
 
-Roles (enforced on the backend): **owner**, **office_staff**, **instructor**
-(assigned lessons only), **learner** (own records only).
+**V3 — Training Management & Learner Progress Tracking** adds, integrated
+with V1/V2 records:
 
-Specs: [`SPEC-V1.md`](SPEC-V1.md), [`SPEC-V2.md`](SPEC-V2.md); contracts:
-[`BUILD-CONTRACT.md`](BUILD-CONTRACT.md),
-[`BUILD-CONTRACT-V2.md`](BUILD-CONTRACT-V2.md); reports:
-[`REPORT-V1.md`](REPORT-V1.md), [`REPORT-V2.md`](REPORT-V2.md).
+13. **Lesson history & instructor feedback** — completed V2 lessons with
+    report status (pending/draft/submitted/corrected); structured feedback
+    only for completed lessons by the assigned instructor or staff, one
+    active report per lesson, drafts, audited corrections, private notes
+    hidden from learners/guardians.
+14. **Driving skill assessment** — configurable car and two-wheeler skill
+    templates (owner-editable), 5-level ratings plus Not Assessed, full
+    history with trends, weak/unassessed skill identification.
+15. **Learner progress** — separate lesson/skill/theory/readiness
+    dimensions with the basis of each calculation shown (never averaged
+    into one score), Recharts trend charts from real records,
+    recommendations with priority and review tracking.
+16. **Theory practice tests** — database question bank (seeded original
+    starter questions), configurable tests, backend-scored attempts with
+    expiry handling and duplicate-submission prevention, history with
+    category performance. Internal practice only — **not** official RTO
+    examinations.
+17. **Instructor review & readiness** — assigned-learner monitoring,
+    pending reports, structured driving-test readiness assessments
+    (instructor-submitted, never automatic; internal assessment, not RTO
+    certification).
+18. **Parent/guardian access** — staff-managed guardian accounts, explicit
+    learner link with approval/revocation, audit-logged, read-only
+    permitted progress views.
+
+Roles (enforced on the backend): **owner**, **office_staff**, **instructor**
+(assigned learners only), **learner** (own records only), **guardian**
+(explicitly linked learners only).
+
+Specs: [`SPEC-V1.md`](SPEC-V1.md), [`SPEC-V2.md`](SPEC-V2.md),
+[`SPEC-V3.md`](SPEC-V3.md); contracts: [`BUILD-CONTRACT.md`](BUILD-CONTRACT.md),
+[`BUILD-CONTRACT-V2.md`](BUILD-CONTRACT-V2.md),
+[`BUILD-CONTRACT-V3.md`](BUILD-CONTRACT-V3.md); reports:
+[`REPORT-V1.md`](REPORT-V1.md), [`REPORT-V2.md`](REPORT-V2.md),
+[`REPORT-V3.md`](REPORT-V3.md).
 
 > **Sample data:** the seed creates 6 clearly-labelled "Sample Instructor"
 > records (Mon–Sat 07:00–19:00, lunch break) and 18 placeholder vehicles
 > (`SAMPLE-CAR-*`, `SAMPLE-SCOOTER-*`) so scheduling can be exercised
 > immediately. Edit/replace them with real instructors and registration
 > numbers; re-running the seed never overwrites your edits. No fake learners
-> or bookings are seeded.
+> or bookings are seeded. V3 seed adds the car/two-wheeler skill templates,
+> theory categories, 36 original starter practice questions and 2 internal
+> practice tests (create-if-absent; owner edits survive re-seeding).
 
 ## Architecture
 
@@ -287,9 +320,10 @@ fastdrive/
 
 V1 implements the six learner modules; V2 adds scheduling (instructors,
 vehicles, calendar, bookings, preferences, counters, extra lessons,
-notifications, realtime). Skill evaluation, theory exams, RTO automation,
-full fleet maintenance, payroll, accounting/GST are later versions and are
-deliberately not implemented.
+notifications, realtime); V3 adds training management (lesson feedback,
+skill assessment, progress tracking, theory practice tests, readiness,
+guardian access). Licence/RTO automation, full fleet maintenance, payroll,
+accounting/GST are later versions and are deliberately not implemented.
 
 Known limitations, honestly:
 

@@ -89,6 +89,46 @@ def clean_domain_tables():
     """Reset domain data between tests; keep courses + base users."""
     yield
     with engine.begin() as connection:
+        # V3 training rows first (FKs into bookings/learners/users);
+        # seeded templates/theory/tests are preserved by natural key.
+        for table in ("practice_test_responses", "practice_test_attempts",
+                      "training_recommendations", "skill_assessments",
+                      "readiness_assessments", "lesson_feedback",
+                      "guardian_access"):
+            connection.execute(text(f"DELETE FROM {table}"))
+        from app.seed_training import (
+            CAR_TEMPLATE, PRACTICE_TESTS, THEORY_CATEGORIES, THEORY_QUESTIONS,
+            TWO_WHEELER_TEMPLATE,
+        )
+        seed_category_names = [c[0] for c in CAR_TEMPLATE + TWO_WHEELER_TEMPLATE]
+        connection.execute(
+            text("DELETE FROM driving_skills WHERE category_id IN "
+                 "(SELECT id FROM skill_categories WHERE name NOT IN :names)")
+            .bindparams(bindparam("names", expanding=True)),
+            {"names": seed_category_names})
+        # Skills added by tests into seeded categories: keep only seed skills.
+        seed_skill_names = [s[0] for c in CAR_TEMPLATE + TWO_WHEELER_TEMPLATE
+                            for s in c[2]]
+        connection.execute(
+            text("DELETE FROM driving_skills WHERE name NOT IN :names")
+            .bindparams(bindparam("names", expanding=True)),
+            {"names": seed_skill_names})
+        connection.execute(
+            text("DELETE FROM skill_categories WHERE name NOT IN :names")
+            .bindparams(bindparam("names", expanding=True)),
+            {"names": seed_category_names})
+        connection.execute(
+            text("DELETE FROM practice_tests WHERE title NOT IN :titles")
+            .bindparams(bindparam("titles", expanding=True)),
+            {"titles": [t["title"] for t in PRACTICE_TESTS]})
+        connection.execute(
+            text("DELETE FROM theory_questions WHERE question_text NOT IN :texts")
+            .bindparams(bindparam("texts", expanding=True)),
+            {"texts": [q[2] for q in THEORY_QUESTIONS]})
+        connection.execute(
+            text("DELETE FROM theory_categories WHERE name NOT IN :names")
+            .bindparams(bindparam("names", expanding=True)),
+            {"names": [c[0] for c in THEORY_CATEGORIES]})
         for table in ("notifications", "lesson_usage", "extra_lessons",
                       "booking_history", "bookings",
                       "learner_scheduling_preferences",

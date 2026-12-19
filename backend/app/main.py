@@ -14,8 +14,8 @@ from fastapi.responses import JSONResponse
 
 from app.api.routes import (
     audit, auth, bookings, courses, dashboard, documents, enquiries,
-    enrollments, instructors, learners, scheduling, signatures, trials,
-    vehicles,
+    enrollments, guardians, instructors, learners, practice_tests,
+    scheduling, signatures, training, trials, vehicles,
 )
 from app.core.config import settings
 from app.core.exceptions import ConflictError
@@ -62,9 +62,10 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="FastDrive — Learner Management & Scheduling",
-    description="FirstGear Driving School learner management and scheduling API.",
-    version="2.0.0",
+    title="FastDrive — Learner Management, Scheduling & Training",
+    description="FirstGear Driving School learner management, scheduling, "
+        "training progress, theory practice tests and guardian access API.",
+    version="3.0.0",
     lifespan=lifespan,
 )
 
@@ -96,5 +97,6 @@ def health() -> dict:
 
 for module in (auth, dashboard, enquiries, learners, trials, courses,
                enrollments, documents, signatures, audit,
-               instructors, vehicles, bookings, scheduling):
+               instructors, vehicles, bookings, scheduling,
+               training, practice_tests, guardians):
     app.include_router(module.router, prefix="/api/v1")

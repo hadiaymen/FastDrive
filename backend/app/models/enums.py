@@ -11,6 +11,7 @@ class Role(enum.StrEnum):
     office_staff = "office_staff"
     instructor = "instructor"
     learner = "learner"
+    guardian = "guardian"
 
 
 class EnquirySource(enum.StrEnum):
@@ -136,3 +137,70 @@ class NotificationStatus(enum.StrEnum):
     cancelled = "cancelled"
     mock_not_sent = "mock_not_sent"
     read = "read"
+
+
+# --- V3 training ------------------------------------------------------------
+
+class LessonOutcome(enum.StrEnum):
+    excellent = "excellent"
+    good = "good"
+    satisfactory = "satisfactory"
+    needs_improvement = "needs_improvement"
+    unsatisfactory = "unsatisfactory"
+
+
+class FeedbackRecommendation(enum.StrEnum):
+    continue_planned = "continue_planned"
+    repeat_skill = "repeat_skill"
+    practise_specific = "practise_specific"
+    additional_practice = "additional_practice"
+    review_theory = "review_theory"
+    consider_readiness = "consider_readiness"
+
+
+class ReportStatus(enum.StrEnum):
+    draft = "draft"
+    submitted = "submitted"
+
+
+class RecommendationPriority(enum.StrEnum):
+    low = "low"
+    medium = "medium"
+    high = "high"
+
+
+class RecommendationReviewStatus(enum.StrEnum):
+    pending = "pending"
+    reviewed = "reviewed"
+    completed = "completed"
+
+
+class DifficultyLevel(enum.StrEnum):
+    beginner = "beginner"
+    intermediate = "intermediate"
+    advanced = "advanced"
+
+
+class AttemptStatus(enum.StrEnum):
+    in_progress = "in_progress"
+    submitted = "submitted"
+    expired = "expired"
+
+
+class TestResultStatus(enum.StrEnum):
+    passed = "passed"
+    failed = "failed"
+
+
+class ReadinessStatus(enum.StrEnum):
+    not_evaluated = "not_evaluated"
+    training_in_progress = "training_in_progress"
+    needs_more_practice = "needs_more_practice"
+    almost_ready = "almost_ready"
+    recommended_for_test = "recommended_for_test"
+
+
+class GuardianAccessStatus(enum.StrEnum):
+    pending = "pending"
+    approved = "approved"
+    revoked = "revoked"

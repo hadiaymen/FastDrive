@@ -1,5 +1,5 @@
 
-export type Role = "owner" | "office_staff" | "instructor" | "learner";
+export type Role = "owner" | "office_staff" | "instructor" | "learner" | "guardian";
 export type EnquirySource = "phone" | "walk_in" | "whatsapp" | "other";
 export type VehicleType = "car" | "two_wheeler";
 export type EnquiryStatus = "new" | "contacted" | "trial_requested" | "trial_scheduled" | "trial_completed" | "converted" | "not_interested";

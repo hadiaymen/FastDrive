@@ -26,7 +26,7 @@ export default function LoginPage() {
     try {
       const result = await authService.login(values.email.trim(), values.password);
       setSession(result.access_token, result.user);
-      router.replace(result.user.role === "learner" && result.user.learner_id ? `/learners/${result.user.learner_id}` : "/dashboard");
+      router.replace(result.user.role === "learner" && result.user.learner_id ? `/learners/${result.user.learner_id}` : result.user.role === "guardian" ? "/training" : "/dashboard");
     } catch (error) {
       const info = getApiError(error);
       setServerError(info.status === 401 ? "Invalid email or password." : info.detail);

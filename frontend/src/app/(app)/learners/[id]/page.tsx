@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, FileSignature, Pencil } from "lucide-react";
+import { ArrowLeft, FileSignature, GraduationCap, Pencil } from "lucide-react";
 import { learnerService } from "@/services";
 import { useAuthStore, isAdminRole } from "@/stores/auth";
 import { formatBytes, formatDate, formatPaise, formatPhone, getApiError, labelize } from "@/utils/format";
@@ -53,12 +53,17 @@ export default function LearnerDetailPage() {
       {canManage ? <Link href="/learners" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800"><ArrowLeft className="h-4 w-4" /> Back to learners</Link> : null}
       <PageHeader title={l.full_name}
         subtitle={`${l.learner_code} · Registered ${formatDate(l.registration_date ?? l.created_at)}${l.registration_source ? ` · via ${l.registration_source}` : ""}`}
-        action={canManage ? (
+        action={(
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => setEditOpen(true)}><Pencil className="h-4 w-4" /> Edit profile</Button>
-            <Button onClick={() => setEnrollOpen(true)}><FileSignature className="h-4 w-4" /> Enroll in course</Button>
+            <Link href={`/training/learners/${id}`}><Button><GraduationCap className="h-4 w-4" /> Training progress</Button></Link>
+            {canManage ? (
+              <>
+                <Button variant="secondary" onClick={() => setEditOpen(true)}><Pencil className="h-4 w-4" /> Edit profile</Button>
+                <Button onClick={() => setEnrollOpen(true)}><FileSignature className="h-4 w-4" /> Enroll in course</Button>
+              </>
+            ) : null}
           </div>
-        ) : undefined} />
+        )} />
       <div className="mb-6"><StatusPill status={l.status} /></div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title="Personal Information">

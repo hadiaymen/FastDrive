@@ -94,7 +94,7 @@ export const userSchema = z.object({
   full_name: z.string().trim().min(2, "Full name is required"),
   email: z.string().trim().email("Enter a valid email address"),
   password: z.string().optional().or(z.literal("")),
-  role: z.enum(["owner","office_staff","instructor","learner"]),
+  role: z.enum(["owner","office_staff","instructor","learner","guardian"]),
   is_active: z.boolean().default(true),
   learner_id: z.string().optional().or(z.literal("")),
 });

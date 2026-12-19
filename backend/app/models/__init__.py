@@ -11,6 +11,12 @@ from app.models.scheduling import (
     Notification, NotificationTemplate, SchedulingSettings, Vehicle,
 )
 from app.models.signature import EnrollmentForm, SignatureRecord
+from app.models.training import (
+    DrivingSkill, GuardianAccess, LessonFeedback, PracticeTest,
+    PracticeTestAttempt, PracticeTestResponse, ReadinessAssessment,
+    SkillAssessment, SkillCategory, TheoryAnswerOption, TheoryCategory,
+    TheoryQuestion, TrainingRecommendation,
+)
 from app.models.trial_lesson import TrialLesson
 from app.models.user import User
 
@@ -20,6 +26,10 @@ __all__ = [
     "InstructorLeave", "Learner", "LearnerDocument",
     "LearnerSchedulingPreference", "LessonUsage", "Notification",
     "NotificationTemplate", "SchedulingSettings", "Vehicle",
-    "Enrollment", "EnrollmentForm", "Enquiry", "SignatureRecord",
-    "TrialLesson", "User",
+    "DrivingSkill", "Enrollment", "EnrollmentForm", "Enquiry",
+    "GuardianAccess", "LessonFeedback", "PracticeTest",
+    "PracticeTestAttempt", "PracticeTestResponse", "ReadinessAssessment",
+    "SignatureRecord", "SkillAssessment", "SkillCategory",
+    "TheoryAnswerOption", "TheoryCategory", "TheoryQuestion",
+    "TrainingRecommendation", "TrialLesson", "User",
 ]

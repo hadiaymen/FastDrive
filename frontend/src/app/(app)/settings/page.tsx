@@ -50,7 +50,7 @@ function UserForm({ initial, onDone, onCancel }: { initial?: User; onDone: () =>
       <FormField label="Role" htmlFor="user_role" required error={errors.role?.message}>
         <Select id="user_role" {...register("role")}>
           <option value="owner">Owner</option><option value="office_staff">Office Staff</option>
-          <option value="instructor">Instructor</option><option value="learner">Learner</option>
+          <option value="instructor">Instructor</option><option value="learner">Learner</option><option value="guardian">Guardian</option>
         </Select></FormField>
       <FormField label="Linked learner ID (learner role only)" htmlFor="user_learner_id" error={errors.learner_id?.message}
         hint="Paste the learner profile UUID for learner accounts.">
