@@ -30,7 +30,6 @@ test-results/
 
 # --- Local storage & uploads (document binaries never go to git) ---
 backend/storage/
-storage/
 uploads/
 
 # --- Databases & local data ---
