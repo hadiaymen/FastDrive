@@ -1,4 +1,4 @@
-# FastDrive — Learner Management System (V1)
+# FastDrive — Learner & Scheduling Management System (V1 + V2)
 
 FastDrive is the learner management system for **FirstGear Driving School**
 (~120 new learners/month). V1 replaces manual registration, WhatsApp-based
@@ -18,12 +18,42 @@ enquiry tracking and physical document folders with one connected system:
    JSON snapshot (learner, course, fee breakdown, versioned terms), canvas
    signature + explicit consent, signed version locked.
 
-Roles (enforced on the backend): **owner**, **office_staff**, **instructor**
-(no learner-admin access in V1), **learner** (own records only).
+**V2 — Scheduling Management** adds, integrated with the V1 records:
 
-The authoritative product spec is [`SPEC-V1.md`](SPEC-V1.md); the locked
-frontend/backend API contract is [`BUILD-CONTRACT.md`](BUILD-CONTRACT.md).
-The V1 completion report is [`REPORT-V1.md`](REPORT-V1.md).
+7. **Instructors & availability** — qualifications, weekly working hours,
+   breaks, leave, daily/weekly schedules.
+8. **Vehicles** — cars/scooters with operational status and schedules
+   (seeded sample fleet: 12 cars + 6 scooters with placeholder registrations).
+9. **Central calendar** — FullCalendar day/week/month/list views in
+   Asia/Kolkata, filters, learner search, click-to-book, live WebSocket
+   refresh.
+10. **Lesson bookings** — course-driven duration/allowance, availability
+    checks, database-level double-booking prevention (PostgreSQL exclusion
+    constraints where `btree_gist` is available + transaction advisory locks),
+    cancellation policy (default: <3h counts as used), rescheduling with
+    preserved history, lesson counters, extra lessons with billing reference.
+11. **Learner preferences** — preferred days/times, pickup, woman-instructor
+    preference (never silently substituted; explicit staff override with
+    reason).
+12. **Notifications** — in-app booking/reminder notifications with editable
+    templates and APScheduler background processing; email/WhatsApp/SMS are
+    behind a provider interface with a mock provider (`mock_not_sent`) until
+    real credentials are configured — external delivery is **not active**.
+
+Roles (enforced on the backend): **owner**, **office_staff**, **instructor**
+(assigned lessons only), **learner** (own records only).
+
+Specs: [`SPEC-V1.md`](SPEC-V1.md), [`SPEC-V2.md`](SPEC-V2.md); contracts:
+[`BUILD-CONTRACT.md`](BUILD-CONTRACT.md),
+[`BUILD-CONTRACT-V2.md`](BUILD-CONTRACT-V2.md); reports:
+[`REPORT-V1.md`](REPORT-V1.md), [`REPORT-V2.md`](REPORT-V2.md).
+
+> **Sample data:** the seed creates 6 clearly-labelled "Sample Instructor"
+> records (Mon–Sat 07:00–19:00, lunch break) and 18 placeholder vehicles
+> (`SAMPLE-CAR-*`, `SAMPLE-SCOOTER-*`) so scheduling can be exercised
+> immediately. Edit/replace them with real instructors and registration
+> numbers; re-running the seed never overwrites your edits. No fake learners
+> or bookings are seeded.
 
 ## Architecture
 
@@ -36,7 +66,9 @@ Browser ──► Next.js 15 frontend (:3000)
               ├──► PostgreSQL (source of truth; Alembic migrations)
               ├──► Document storage: S3-compatible (boto3, presigned URLs)
               │    or local filesystem fallback (authorized download endpoint)
-              └──► Redis (reserved for caching/jobs; not used by V1 logic)
+              ├──► APScheduler (in-process notification/reminder jobs)
+              ├──► WebSocket /api/v1/ws/schedule (live timetable updates)
+              └──► Redis (reserved; not required by V1/V2 logic)
 ```
 
 - **Frontend** (`frontend/`): Next.js 15 App Router, React 19, TypeScript
@@ -45,7 +77,7 @@ Browser ──► Next.js 15 frontend (:3000)
 - **Backend** (`backend/`): Python 3.12, FastAPI, SQLAlchemy 2.0 (sync),
   Alembic, Pydantic v2, PyJWT, Argon2 password hashing, boto3.
 - **Database**: PostgreSQL, UUID primary keys, human-readable codes
-  (`ENQ-`/`LRN-`/`TRL-`/`ENR-0001`), money as integer paise, audit log for
+  (`ENQ-`/`LRN-`/`TRL-`/`ENR-`/`INS-`/`VEH-`/`BKG-0001`), money as integer paise, audit log for
   important actions.
 - **Storage**: metadata + object key in PostgreSQL, never binaries. Set
   `S3_BUCKET` for S3/MinIO; otherwise files go under `LOCAL_STORAGE_DIR` and
@@ -134,7 +166,12 @@ Backend (see `.env.example` / `backend/.env.example` for placeholders):
 | `S3_BUCKET` | Document bucket; set = use S3 storage | empty = local fallback |
 | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | Storage credentials | — |
 | `S3_REGION` | Storage region | — |
-| `REDIS_URL` | Reserved for caching/jobs | unused by V1 logic |
+| `REDIS_URL` | Reserved for caching/jobs | unused by V1/V2 logic |
+| `SCHOOL_TIMEZONE` | Operating timezone for availability/display | `Asia/Kolkata` |
+| `SCHEDULER_ENABLED` | APScheduler notification jobs | `true` |
+| `NOTIFICATION_POLL_SECONDS` | Reminder/notification poll interval | `60` |
+| `NOTIFICATION_PROVIDER` | External notification provider | `mock` (not delivered) |
+| `SMTP_*`, `WHATSAPP_*`, `SMS_*` | External provider credentials (placeholders) | unset = mock |
 | `SEED_OWNER_EMAIL` / `SEED_OWNER_PASSWORD` / `SEED_OWNER_NAME` | Seed owner account | dev defaults, override |
 | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | Compose PostgreSQL | dev placeholders |
 | `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` | Compose MinIO | dev placeholders |
@@ -168,6 +205,17 @@ duplicate conflicts also carry `existing_id`). Interactive docs:
 - Digital forms: `POST|GET /enrollments/{id}/form`,
   `POST /enrollments/{id}/sign`
 - Audit: `GET /audit-logs` (owner)
+- Scheduling: `GET|POST /instructors`, `GET|PATCH /instructors/{id}`,
+  availability/breaks/leave/schedule sub-resources; `GET|POST /vehicles`,
+  `GET|PATCH /vehicles/{id}`, `PATCH /vehicles/{id}/status`,
+  `GET /vehicles/{id}/schedule`; `GET|POST /bookings`,
+  `GET|PATCH /bookings/{id}`, `POST /bookings/{id}/cancel|reschedule|complete|no-show`,
+  `GET /bookings/{id}/history`; `GET /availability` (+`/instructors`,
+  `/vehicles`, `/slots`); `GET /learners/{id}/schedule|lessons|lesson-balance`,
+  `GET|PUT /learners/{id}/preferences`; `GET /scheduling/dashboard`,
+  `GET|PATCH /scheduling/settings`; `GET /notifications`,
+  `PATCH /notifications/{id}`, `POST /notifications/{id}/retry`,
+  `GET|PUT /notification-templates`; WebSocket `GET /ws/schedule?token=…`
 - Health: `GET /health`
 
 ## Testing
@@ -235,12 +283,13 @@ fastdrive/
 └── tests/e2e/              # Playwright journey + error + responsive specs
 ```
 
-## V1 scope boundary & known limitations
+## Scope boundary & known limitations
 
-V1 implements only the six modules above. Instructor scheduling, vehicle
-allocation, lesson timetables/countdown, skill evaluation, theory exams, RTO
-automation, payroll and financial analytics are later versions (spec §20) and
-are deliberately not implemented.
+V1 implements the six learner modules; V2 adds scheduling (instructors,
+vehicles, calendar, bookings, preferences, counters, extra lessons,
+notifications, realtime). Skill evaluation, theory exams, RTO automation,
+full fleet maintenance, payroll, accounting/GST are later versions and are
+deliberately not implemented.
 
 Known limitations, honestly:
 
@@ -252,8 +301,15 @@ Known limitations, honestly:
   was verified running natively (embedded PostgreSQL + uvicorn + Next.js).
 - **JWT is stored in browser localStorage** (Zustand persist). httpOnly-cookie
   hardening is future work; keep token lifetime and XSS hygiene in mind.
-- **Trial slots are requested/preferred times**, not confirmed against
-  instructor or vehicle availability — that engine is V2. The UI says so.
+- **Trial slots are requested/preferred times** (V1 module); real lesson
+  bookings in V2 are confirmed against instructor/vehicle availability.
+- **External notifications are mock-only** until SMTP/WhatsApp/SMS
+  credentials and a real provider implementation are configured; in-app
+  notifications and reminder scheduling work. Messages on external channels
+  are recorded as `mock_not_sent`, never claimed sent.
+- **Exclusion constraints need `btree_gist`** (present in the Docker
+  PostgreSQL image); where unavailable, transaction advisory locks provide
+  the concurrency protection. Both layers are implemented.
 - **The drawn signature + consent is an electronic acceptance record, not a
   certified legal e-signature.** The design allows a compliant signing
   provider to be integrated later.

@@ -96,10 +96,10 @@ describe("loading and error states", () => {
     expect(screen.getByText("Pending documents")).toBeInTheDocument();
     expect(screen.getByText("Anjali Menon")).toBeInTheDocument();
   });
-  it("instructor dashboard shows V1 notice instead of admin stats", async () => {
+  it("instructor dashboard links to scheduling instead of admin stats", async () => {
     useAuthStore.setState({ user: { id: "u2", email: "i@firstgear.local", full_name: "Instructor", role: "instructor", is_active: true, learner_id: null, created_at: "", updated_at: "" } });
     render(<DashboardPage />, { wrapper });
-    expect(await screen.findByText(/instructor access in v1/i)).toBeInTheDocument();
+    expect(await screen.findByText(/your lessons/i)).toBeInTheDocument();
     expect(dashboardService.stats).not.toHaveBeenCalled();
   });
 });

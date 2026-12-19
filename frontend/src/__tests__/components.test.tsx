@@ -81,19 +81,22 @@ describe("login form", () => {
 describe("sidebar role visibility", () => {
   it("owner and office staff see all sections", () => {
     expect(navItemsForUser(makeUser("owner")).map((i) => i.label)).toEqual(
-      ["Overview", "Enquiries", "Learners", "Trial Lessons", "Courses", "Enrollments", "Documents", "Settings"]);
-    expect(navItemsForUser(makeUser("office_staff"))).toHaveLength(8);
+      ["Overview", "Enquiries", "Learners", "Trial Lessons", "Scheduling", "Instructors", "Vehicles", "Notifications", "Courses", "Enrollments", "Documents", "Settings"]);
+    expect(navItemsForUser(makeUser("office_staff"))).toHaveLength(12);
   });
-  it("instructor sees only overview, courses, settings", () => {
+  it("instructor sees scheduling and own record, not admin sections", () => {
     render(<Sidebar user={makeUser("instructor")} open onClose={() => {}} onLogout={() => {}} />);
     expect(screen.getByText("Courses")).toBeInTheDocument();
+    expect(screen.getByText("Scheduling")).toBeInTheDocument();
+    expect(screen.getByText("Notifications")).toBeInTheDocument();
+    expect(screen.queryByText("Vehicles")).not.toBeInTheDocument();
     expect(screen.queryByText("Enquiries")).not.toBeInTheDocument();
     expect(screen.queryByText("Learners")).not.toBeInTheDocument();
     expect(screen.queryByText("Documents")).not.toBeInTheDocument();
   });
-  it("learner sees own profile and enrollments only", () => {
+  it("learner sees own profile, schedule and enrollments only", () => {
     const labels = navItemsForUser(makeUser("learner", "learner-1")).map((i) => i.label);
-    expect(labels).toEqual(["My Profile", "My Enrollments", "Courses", "Settings"]);
+    expect(labels).toEqual(["My Profile", "My Schedule", "Notifications", "My Enrollments", "Courses", "Settings"]);
   });
 });
 

@@ -88,3 +88,51 @@ class Gender(enum.StrEnum):
     male = "male"
     other = "other"
     prefer_not_to_say = "prefer_not_to_say"
+
+
+class BookingStatus(enum.StrEnum):
+    scheduled = "scheduled"
+    confirmed = "confirmed"
+    completed = "completed"
+    cancelled = "cancelled"
+    rescheduled = "rescheduled"
+    no_show = "no_show"
+
+
+class LessonType(enum.StrEnum):
+    included = "included"
+    extra = "extra"
+
+
+class VehicleStatus(enum.StrEnum):
+    """Vehicle availability; ``booked`` is display-only (derived)."""
+
+    available = "available"
+    booked = "booked"
+    under_maintenance = "under_maintenance"
+    out_of_service = "out_of_service"
+    inactive = "inactive"
+
+
+class LeaveApprovalStatus(enum.StrEnum):
+    pending = "pending"
+    approved = "approved"
+    rejected = "rejected"
+    cancelled = "cancelled"
+
+
+class NotificationChannel(enum.StrEnum):
+    in_app = "in_app"
+    email = "email"
+    whatsapp = "whatsapp"
+    sms = "sms"
+
+
+class NotificationStatus(enum.StrEnum):
+    scheduled = "scheduled"
+    pending = "pending"
+    sent = "sent"
+    failed = "failed"
+    cancelled = "cancelled"
+    mock_not_sent = "mock_not_sent"
+    read = "read"

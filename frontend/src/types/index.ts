@@ -19,6 +19,7 @@ export interface Course {
   price_paise: number; price_display: string; billing_note: string | null;
   lessons_count: number | null; lesson_duration_minutes: number | null;
   features: string[]; min_age_years: number; is_active: boolean; sort_order: number;
+  vehicle_type?: VehicleType; extra_lesson_price_paise?: number | null;
   created_at: string; updated_at: string;
 }
 export interface HistoryEntry { id: string; action?: string; summary?: string; actor_name?: string | null; actor_user_id?: string | null; created_at: string; [key: string]: unknown; }

@@ -4,6 +4,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 from app.models.base import TimestampMixin, UUIDPrimaryKeyMixin
+from app.models.enums import VehicleType
+from app.models.enquiry import _enum
 
 
 def format_rupees(paise: int) -> str:
@@ -28,6 +30,12 @@ class Course(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     features: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
     # Configurable eligibility rule (school policy default, owner-editable).
     min_age_years: Mapped[int] = mapped_column(Integer, default=18, nullable=False)
+    # V2 scheduling: which fleet type this course uses, and the price of one
+    # extra lesson beyond the included allowance (paise, owner-editable).
+    vehicle_type: Mapped[str] = mapped_column(
+        _enum(VehicleType, "vehicle_type"), default=VehicleType.car.value, nullable=False
+    )
+    extra_lesson_price_paise: Mapped[int | None] = mapped_column(Integer, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     sort_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 

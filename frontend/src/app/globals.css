@@ -3,3 +3,19 @@
 @tailwind components;
 @tailwind utilities;
 body { @apply bg-slate-100 text-slate-900 antialiased; }
+
+/* FullCalendar (V2 scheduling) — keep V1 look, compact on mobile */
+.fc { --fc-border-color: #e2e8f0; --fc-today-bg-color: #fffbeb; --fc-now-indicator-color: #d97706;
+  --fc-button-bg-color: #0f172a; --fc-button-border-color: #0f172a;
+  --fc-button-hover-bg-color: #1e293b; --fc-button-hover-border-color: #1e293b;
+  --fc-button-active-bg-color: #f59e0b; --fc-button-active-border-color: #f59e0b;
+  font-size: 0.85rem; }
+.fc .fc-button { padding: 0.35rem 0.65rem; font-size: 0.8rem; border-radius: 0.5rem; text-transform: capitalize; }
+.fc .fc-button-active { color: #0f172a !important; font-weight: 600; }
+.fc .fc-toolbar-title { font-size: 1.05rem; font-weight: 700; color: #0f172a; }
+.fc .fc-event { cursor: pointer; border-radius: 0.375rem; padding: 1px 3px; }
+.fc .fc-col-header-cell-cushion, .fc .fc-daygrid-day-number { color: #334155; }
+@media (max-width: 640px) {
+  .fc .fc-toolbar { flex-direction: column; gap: 0.5rem; align-items: stretch; }
+  .fc .fc-toolbar-chunk { display: flex; justify-content: center; flex-wrap: wrap; }
+}

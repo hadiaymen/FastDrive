@@ -43,6 +43,22 @@ class Settings(BaseSettings):
     seed_owner_password: str = "ChangeMe123!"
     seed_owner_name: str = "School Owner"
     environment: str = "development"
+    # --- V2 scheduling ---
+    school_timezone: str = "Asia/Kolkata"
+    scheduler_enabled: bool = True
+    notification_poll_seconds: int = 60
+    # External notification providers: only "mock" is implemented; mock
+    # deliveries are recorded as mock_not_sent and never actually sent.
+    notification_provider: str = "mock"
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_from_address: str | None = None
+    whatsapp_api_token: str | None = None
+    whatsapp_phone_number_id: str | None = None
+    sms_api_key: str | None = None
+    sms_sender_id: str | None = None
 
     @property
     def cors_origin_list(self) -> list[str]:

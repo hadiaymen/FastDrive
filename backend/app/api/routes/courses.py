@@ -48,7 +48,7 @@ def update_course(
         raise HTTPException(status_code=404, detail="Course not found")
     changes = payload.model_dump(exclude_unset=True)
     for field, value in changes.items():
-        setattr(course, field, value)
+        setattr(course, field, value.value if hasattr(value, "value") else value)
     db.flush()
     record_audit(db, actor.id, "course.updated", "course", course.id,
                  f"Course {course.name} updated (price {course.price_paise} paise)",

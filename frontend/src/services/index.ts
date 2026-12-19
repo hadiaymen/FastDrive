@@ -96,3 +96,5 @@ export const auditService = {
 };
 // Spec §12 naming aliases
 export const enquiry_service = enquiryService;
+
+export * from "./scheduling";

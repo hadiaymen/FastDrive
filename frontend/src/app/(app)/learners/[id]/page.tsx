@@ -17,6 +17,7 @@ import { EnrollmentForm } from "@/features/enrollment/enrollment-form";
 import { DocumentUpload } from "@/features/documents/document-upload";
 import { DocumentActions } from "@/features/documents/document-actions";
 import { HistoryTimeline } from "@/features/learners/history-timeline";
+import { LearnerSchedulingSection } from "@/features/scheduling/learner-scheduling";
 import type { Enrollment, LearnerDocument, Trial } from "@/types";
 
 function Section({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
@@ -114,6 +115,7 @@ export default function LearnerDetailPage() {
                 { key: "feedback", header: "Feedback", render: (t) => t.feedback ?? "—" },
               ]} />}
         </Section>
+        <LearnerSchedulingSection learnerId={id} learnerName={l.full_name} />
         <Section title="Registration History">
           <HistoryTimeline history={l.history ?? []} />
         </Section>

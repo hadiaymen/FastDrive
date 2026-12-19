@@ -34,3 +34,11 @@ The image uses Next.js standalone output.
 `src/features/*` feature forms, `src/services` Axios API layer,
 `src/stores` Zustand (auth + toasts), `src/schemas` Zod schemas,
 `src/types` API types (snake_case, mirroring the backend), `src/utils` formatting.
+
+## V2 Scheduling
+
+`/scheduling` (FullCalendar day/week/month/list, Asia/Kolkata), `/instructors`,
+`/vehicles`, `/notifications`, learner scheduling section, scheduling policy in
+Settings, and a WebSocket client (`/api/v1/ws/schedule`, derived from
+`NEXT_PUBLIC_API_URL`) that refetches on `booking_changed`. External
+notification delivery is not active; those messages are labelled mock/not sent.

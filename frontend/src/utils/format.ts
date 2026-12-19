@@ -51,6 +51,8 @@ export function labelize(value: string | null | undefined): string {
   const special: Record<string, string> = {
     walk_in: "Walk-in", two_wheeler: "Two-Wheeler", no_show: "No Show",
     government_id: "Government ID", office_staff: "Office Staff",
+    mock_not_sent: "Mock — not sent", under_maintenance: "Under maintenance",
+    out_of_service: "Out of service", in_app: "In-app", whatsapp: "WhatsApp", sms: "SMS",
   };
   if (special[value]) return special[value];
   return value.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
@@ -63,10 +65,10 @@ export function cleanPayload<T extends Record<string, unknown>>(obj: T): Record<
   }
   return out;
 }
-export interface ApiErrorInfo { status: number | null; detail: string; existingId: string | null; }
+export interface ApiErrorInfo { status: number | null; detail: string; existingId: string | null; resource?: unknown; }
 export function getApiError(error: unknown): ApiErrorInfo {
   if (axios.isAxiosError(error)) {
-    const data = error.response?.data as { detail?: unknown; existing_id?: string } | undefined;
+    const data = error.response?.data as { detail?: unknown; existing_id?: string; resource?: unknown } | undefined;
     let detail = "Something went wrong. Please try again.";
     if (typeof data?.detail === "string") detail = data.detail;
     else if (Array.isArray(data?.detail)) {
@@ -76,7 +78,7 @@ export function getApiError(error: unknown): ApiErrorInfo {
         return field ? `${labelize(field)}: ${item.msg ?? "invalid"}` : (item.msg ?? "Invalid input");
       }).join("; ");
     } else if (!error.response) detail = "Cannot reach the server. Check that the backend is running.";
-    return { status: error.response?.status ?? null, detail, existingId: data?.existing_id ?? null };
+    return { status: error.response?.status ?? null, detail, existingId: data?.existing_id ?? null, resource: data?.resource };
   }
   return { status: null, detail: error instanceof Error ? error.message : "Something went wrong.", existingId: null };
 }

@@ -16,6 +16,8 @@ import { Button, Card, DetailRow, EmptyState, ErrorState, Input, PageHeader, Sel
 import { DataTable } from "@/components/tables/data-table";
 import { Dialog } from "@/components/dialogs/dialog";
 import { CheckboxField, FormError, FormField } from "@/components/forms/fields";
+import { SchedulingSettingsCard } from "@/features/scheduling/scheduling-settings";
+import { isAdminRole } from "@/stores/auth";
 
 function UserForm({ initial, onDone, onCancel }: { initial?: User; onDone: () => void; onCancel: () => void }) {
   const [serverError, setServerError] = useState<string | null>(null);
@@ -115,6 +117,7 @@ export default function SettingsPage() {
           <Link href="/courses"><Button variant="secondary" className="mt-4"><BookOpen className="h-4 w-4" /> {isOwner ? "Edit courses" : "View courses"}</Button></Link>
         </Card>
       </div>
+      {isAdminRole(user?.role) ? <SchedulingSettingsCard isOwner={isOwner} /> : null}
       {isOwner ? (
         <>
           <Card className="mt-6">

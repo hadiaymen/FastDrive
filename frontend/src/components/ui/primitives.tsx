@@ -50,6 +50,13 @@ const STATUS_COLORS: Record<string, string> = {
   not_uploaded: "bg-slate-200 text-slate-600", uploaded: "bg-sky-100 text-sky-800",
   under_review: "bg-amber-100 text-amber-800", verified: "bg-emerald-100 text-emerald-800",
   rejected: "bg-red-100 text-red-700", reupload_required: "bg-orange-100 text-orange-800",
+  rescheduled: "bg-amber-100 text-amber-800", available: "bg-emerald-100 text-emerald-800",
+  booked: "bg-purple-100 text-purple-800", under_maintenance: "bg-orange-100 text-orange-800",
+  out_of_service: "bg-red-100 text-red-700", inactive: "bg-slate-200 text-slate-600",
+  pending: "bg-amber-100 text-amber-800", sent: "bg-emerald-100 text-emerald-800",
+  failed: "bg-red-100 text-red-700", mock_not_sent: "bg-slate-200 text-slate-700",
+  read: "bg-sky-100 text-sky-800", approved: "bg-emerald-100 text-emerald-800",
+  included: "bg-teal-100 text-teal-800", extra: "bg-indigo-100 text-indigo-800",
 };
 export function StatusPill({ status }: { status: string }) {
   return <span className={cn("inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium", STATUS_COLORS[status] ?? "bg-slate-100 text-slate-700")}>{labelize(status)}</span>;

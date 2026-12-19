@@ -47,6 +47,8 @@ os.environ["DATABASE_URL"] = _prepare_pgserver()
 os.environ["JWT_SECRET"] = "test-secret"
 os.environ["LOCAL_STORAGE_DIR"] = tempfile.mkdtemp(prefix="fastdrive-storage-")
 os.environ.pop("S3_BUCKET", None)
+os.environ["SCHEDULER_ENABLED"] = "false"
+os.environ["ENVIRONMENT"] = "test"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pytest  # noqa: E402
@@ -87,10 +89,41 @@ def clean_domain_tables():
     """Reset domain data between tests; keep courses + base users."""
     yield
     with engine.begin() as connection:
-        for table in ("signature_records", "enrollment_forms", "learner_documents",
+        for table in ("notifications", "lesson_usage", "extra_lessons",
+                      "booking_history", "bookings",
+                      "learner_scheduling_preferences",
+                      "signature_records", "enrollment_forms", "learner_documents",
                       "enrollments", "trial_lessons", "audit_logs", "learners",
                       "enquiries"):
             connection.execute(text(f"DELETE FROM {table}"))
+        connection.execute(text(
+            "DELETE FROM instructor_leave WHERE instructor_id IN "
+            "(SELECT id FROM instructors WHERE instructor_code NOT LIKE 'INS-S%')"))
+        connection.execute(text(
+            "DELETE FROM instructor_breaks WHERE instructor_id IN "
+            "(SELECT id FROM instructors WHERE instructor_code NOT LIKE 'INS-S%')"))
+        connection.execute(text(
+            "DELETE FROM instructor_availability WHERE instructor_id IN "
+            "(SELECT id FROM instructors WHERE instructor_code NOT LIKE 'INS-S%')"))
+        connection.execute(text(
+            "UPDATE vehicles SET assigned_instructor_id = NULL "
+            "WHERE assigned_instructor_id IN "
+            "(SELECT id FROM instructors WHERE instructor_code NOT LIKE 'INS-S%')"))
+        connection.execute(text(
+            "DELETE FROM instructors WHERE instructor_code NOT LIKE 'INS-S%'"))
+        connection.execute(text(
+            "DELETE FROM vehicles WHERE vehicle_code NOT LIKE 'VEH-S%'"))
+        connection.execute(text(
+            "UPDATE vehicles SET operational_status = 'available', "
+            "assigned_instructor_id = NULL WHERE vehicle_code LIKE 'VEH-S%'"))
+        connection.execute(text(
+            "UPDATE instructors SET is_active = true "
+            "WHERE instructor_code LIKE 'INS-S%'"))
+        connection.execute(text(
+            "UPDATE scheduling_settings SET timezone = 'Asia/Kolkata', "
+            "cancellation_threshold_hours = 3, "
+            "late_cancellation_counts_as_used = true, "
+            "no_show_counts_as_used = true, reminder_hours = '[24, 2]'"))
         connection.execute(
             text("DELETE FROM users WHERE email NOT IN :emails").bindparams(
                 bindparam("emails", expanding=True)

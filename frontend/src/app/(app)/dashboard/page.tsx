@@ -20,13 +20,17 @@ export default function DashboardPage() {
       <div>
         <PageHeader title="Overview" subtitle={`Welcome, ${user.full_name}`} />
         <Card className="p-6">
-          <h2 className="font-semibold text-slate-900">Instructor access in V1</h2>
+          <h2 className="font-semibold text-slate-900">Your lessons</h2>
           <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            Learner administration (enquiries, learner profiles, trials, enrollments and documents) is handled by
-            office staff in this version, so those sections are not available for instructor accounts yet.
-            Training and progress tools for instructors arrive in a later version. You can view the course catalogue meanwhile.
+            See your assigned lessons on the schedule, mark lessons completed or no-show, request
+            cancellations, and manage leave requests from your instructor record. Learner administration
+            stays with office staff.
           </p>
-          <Link href="/courses"><Button className="mt-4">View courses</Button></Link>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/scheduling"><Button>View my schedule</Button></Link>
+            <Link href="/instructors"><Button variant="secondary">My instructor record</Button></Link>
+            <Link href="/courses"><Button variant="secondary">View courses</Button></Link>
+          </div>
         </Card>
       </div>
     );
@@ -36,9 +40,10 @@ export default function DashboardPage() {
       <div>
         <PageHeader title="Overview" subtitle={`Welcome, ${user.full_name}`} />
         <Card className="p-6">
-          <p className="text-sm text-slate-600">View your profile, enrollments and documents from the menu.</p>
-          <div className="mt-4 flex gap-2">
-            {user.learner_id ? <Link href={`/learners/${user.learner_id}`}><Button>My profile</Button></Link> : null}
+          <p className="text-sm text-slate-600">View your schedule, lesson balance, profile, enrollments and documents from the menu.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/scheduling"><Button>My schedule</Button></Link>
+            {user.learner_id ? <Link href={`/learners/${user.learner_id}`}><Button variant="secondary">My profile</Button></Link> : null}
             <Link href="/enrollments"><Button variant="secondary">My enrollments</Button></Link>
           </div>
         </Card>

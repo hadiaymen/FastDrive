@@ -1,4 +1,4 @@
-# FastDrive V1 — local development stack
+# FastDrive V2 — local development stack
 # Usage: cp .env.example .env  (edit secrets)  &&  docker compose up --build
 # Then run migrations + seed once:
 #   docker compose exec backend alembic upgrade head
@@ -82,6 +82,10 @@ services:
       SEED_OWNER_PASSWORD: ${SEED_OWNER_PASSWORD:-ChangeMe123!}
       SEED_OWNER_NAME: ${SEED_OWNER_NAME:-School Owner}
       ENVIRONMENT: ${ENVIRONMENT:-development}
+      SCHOOL_TIMEZONE: ${SCHOOL_TIMEZONE:-Asia/Kolkata}
+      SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
+      NOTIFICATION_POLL_SECONDS: ${NOTIFICATION_POLL_SECONDS:-60}
+      NOTIFICATION_PROVIDER: ${NOTIFICATION_PROVIDER:-mock}
     ports:
       - "8000:8000"
     depends_on:

@@ -2,7 +2,7 @@
 "use client";
 import { Check, Clock, GraduationCap } from "lucide-react";
 import type { Course } from "@/types";
-import { formatPaise } from "@/utils/format";
+import { formatPaise, labelize } from "@/utils/format";
 import { Button, Card } from "@/components/ui/primitives";
 
 export function CourseCard({ course, canEdit, onEdit }: { course: Course; canEdit?: boolean; onEdit?: (c: Course) => void }) {
@@ -22,6 +22,8 @@ export function CourseCard({ course, canEdit, onEdit }: { course: Course; canEdi
         {course.lessons_count ? <span className="inline-flex items-center gap-1"><GraduationCap className="h-4 w-4" /> {course.lessons_count} lessons</span> : null}
         {course.lesson_duration_minutes ? <span className="inline-flex items-center gap-1"><Clock className="h-4 w-4" /> {course.lesson_duration_minutes} min per lesson</span> : null}
         <span>Min. age {course.min_age_years}</span>
+        {course.vehicle_type ? <span>{labelize(course.vehicle_type)}</span> : null}
+        {course.extra_lesson_price_paise != null ? <span>Extra lesson {formatPaise(course.extra_lesson_price_paise)}</span> : null}
       </div>
       <ul className="mt-4 flex-1 space-y-2 text-sm text-slate-700">
         {(course.features ?? []).map((f) => (
