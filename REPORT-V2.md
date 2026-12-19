@@ -91,7 +91,7 @@ V1-state upgrade with backfill, downgrade, and re-upgrade:
 - Modified: `courses` + `vehicle_type` (backfilled; two-wheeler →
   `two_wheeler`), + `extra_lesson_price_paise` (backfilled
   35000/50000/50000/70000 by slug).
-- New (12): `instructors`, `instructor_availability`, `instructor_breaks`
+- New (13): `instructors`, `instructor_availability`, `instructor_breaks`
   (weekday XOR date check), `instructor_leave`, `vehicles`, `bookings`,
   `booking_history`, `learner_scheduling_preferences`, `lesson_usage`
   (unique per booking), `extra_lessons`, `notifications` (unique dedupe
@@ -230,6 +230,54 @@ configuration.
   errors): **IT**; Docker setup **INT** (files reviewed, not executed —
   no Docker on build VM)
 
-## 11. Deployment
+## 11. Deployment (live, verified 19 Dec 2026)
 
-_Pending at first push; updated after live verification._
+- **Frontend:** https://fastdrive-firstgear.vercel.app — Vercel project
+  `fastdrive-firstgear`, production deployment
+  `dpl_D14V3PnnyAm8wZXkHtU645s9T7uJ`, READY, aliases include the production
+  domain. `NEXT_PUBLIC_API_URL=https://fastdrive-backend.onrender.com/api/v1`
+  set as a plain project env var. Deployed from uploaded source files
+  (82 files, `package-lock.json` omitted due to connector argument limits;
+  dependency ranges resolved by Vercel). Not Git-linked: pushes do not
+  auto-deploy the frontend.
+- **Backend:** https://fastdrive-backend.onrender.com — Render free service
+  `fastdrive-backend`, deploy `dep-dcj5pamk1f9s73a6alog` of commit
+  `3f6b7d89d10215c4dcb81ee6e6e2ff66fe841d1f`, status live. Start command ran
+  Alembic migration + seed. `/health` 200; OpenAPI exposes 62 paths
+  (35 scheduling-related).
+- **GitHub:** https://github.com/hadiaymen/FastDrive `main` at
+  `3f6b7d89` (V2 feature push, 200 files, secret-scan clean — only
+  documented local placeholders matched).
+- **Database:** fresh full backup before migration:
+  `petro-db-backup-2026-12-19-pre-fastdrive-v2.sql` (2.9 MB, 37 tables:
+  PETRO 19 + QUBRO 7 + FastDrive 11). After migration: FastDrive schema
+  24 tables, Alembic `0002_v2_scheduling`, `btree_gist` 1.8 present and all
+  three exclusion constraints installed
+  (`ex_bookings_{learner,instructor,vehicle}_no_overlap`), seed created
+  6 sample instructors + 18 sample vehicles. PETRO `public` still 19
+  tables, QUBRO `qubro` still 7; PETRO health + public config 200, QUBRO
+  health `db: ok` — both unharmed.
+- **Live verification:** owner login OK; scheduling dashboard returned real
+  counts (6 available instructors, 18 available vehicles); settings show
+  Asia/Kolkata, 3h cancellation threshold, reminders [24h, 2h], external
+  notifications disabled. Created a clearly-labelled live test learner
+  (`V2 LIVE TEST Learner …`, LRN-0001) + confirmed Car Learner enrollment
+  (ENR-0001) + booking BKG-0001 (45 min); lesson balance 20 total /
+  1 upcoming / 19 remaining; double-booking attempt rejected live with
+  409 naming resource `learner`; 9 notification records created
+  (in-app pending/scheduled + WhatsApp/SMS scheduled mock records);
+  booking then cancelled for cleanup (early cancellation, balance back to
+  20 remaining, 1 cancelled, 0 used). The labelled test learner/enrollment
+  remain visible for inspection (no delete API). CORS preflight from the
+  Vercel origin passes for PATCH/DELETE/POST. WebSocket upgrade to
+  `/api/v1/ws/schedule` succeeds live (101 + connected frame; a Python
+  websockets client timed out through the sandbox egress proxy, curl
+  upgrade confirmed the endpoint). Frontend routes `/`, `/login`,
+  `/scheduling`, `/instructors`, `/vehicles`, `/notifications` all 200;
+  scheduling chunks contain FullCalendar + booking UI and the production
+  API URL.
+- **Caveats:** free-tier backend cold starts (~60–90s); petro-db suspended
+  3 Jan 2027 (FastDrive/PETRO/QUBRO need a move decision before then);
+  document uploads ephemeral until S3 is configured; change the documented
+  dev-default owner password; rotate the petro-db password (appeared in
+  Render deploy logs during V1) coordinated across PETRO/QUBRO/FastDrive.
